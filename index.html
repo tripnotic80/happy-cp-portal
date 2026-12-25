@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Wan — Portal</title>
+  <meta name="description" content="Happy Wan web application with animated login, personalized landing page, and interactive contact map." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Moving "Happy Wan" Background Canvas -->
+  <canvas id="happy-wan-bg" aria-hidden="true"></canvas>
+
+  <!-- Navigation Header (visible when authenticated) -->
+  <header id="app-header" class="app-header hidden">
+    <div class="header-inner">
+      <a href="#landing" class="brand" id="nav-brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Happy Wan</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#landing" class="nav-link" id="nav-landing" data-route="landing">Home</a>
+        <a href="#contact" class="nav-link" id="nav-contact" data-route="contact">Contact</a>
+        <button type="button" class="btn btn-ghost" id="logout-btn">Sign Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="app-main" class="app-main">
+    <!-- a.) Login Page -->
+    <section id="page-login" class="page-section active" aria-labelledby="login-title">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="brand-mark large" aria-hidden="true"></div>
+          <h1 id="login-title">Welcome back</h1>
+          <p class="subtitle">Sign in to continue to Happy Wan</p>
+        </div>
+
+        <form id="login-form" class="form-stack" novalidate>
+          <div class="field">
+            <label for="username">Username</label>
+            <input
+              type="text"
+              id="username"
+              name="username"
+              placeholder="Enter your username"
+              autocomplete="username"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="password-wrap">
+              <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                id="toggle-password"
+                class="toggle-pw"
+                aria-label="Show password"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+
+          <p id="login-error" class="error-msg hidden" role="alert"></p>
+
+          <button type="submit" id="login-btn" class="btn btn-primary btn-full">
+            Sign In
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- b.) Landing Page -->
+    <section id="page-landing" class="page-section hidden" aria-labelledby="landing-title">
+      <div class="container">
+        <div class="hero-card">
+          <p class="eyebrow">Authenticated Session</p>
+          <h1 id="landing-title">Hello <span id="display-username">Guest</span></h1>
+          <p class="hero-copy">
+            You have successfully signed in. Explore your workspace or reach out to our team at our corporate office.
+          </p>
+          <div class="hero-actions">
+            <a href="#contact" id="cta-contact" class="btn btn-primary">Contact Us</a>
+            <button type="button" id="landing-signout" class="btn btn-secondary">Sign Out</button>
+          </div>
+        </div>
+
+        <div class="info-grid">
+          <article class="info-card">
+            <h2>Account Status</h2>
+            <p>Active session verified for <strong id="status-username">Guest</strong>.</p>
+          </article>
+          <article class="info-card">
+            <h2>Office Location</h2>
+            <p>6765 Corporate Blvd — Open Monday through Friday, 9:00 AM – 5:00 PM.</p>
+          </article>
+          <article class="info-card">
+            <h2>Need Assistance?</h2>
+            <p>Visit the <a href="#contact" class="inline-link">Contact page</a> to view our map or send a message.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- c.) Contact Page -->
+    <section id="page-contact" class="page-section hidden" aria-labelledby="contact-title">
+      <div class="container">
+        <div class="contact-layout">
+          <div class="contact-info-card">
+            <h1 id="contact-title">Contact Us</h1>
+            <p class="subtitle">We would love to hear from you. Visit us or send a message below.</p>
+
+            <div class="address-block">
+              <h2>Headquarters</h2>
+              <p>6765 Corporate Blvd</p>
+              <a
+                href="https://maps.google.com/?q=6765+Corporate+Blvd"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-link"
+                id="external-map-link"
+              >
+                Open in Google Maps &rarr;
+              </a>
+            </div>
+
+            <form id="contact-form" class="form-stack" novalidate>
+              <div class="field">
+                <label for="contact-name">Your Name</label>
+                <input type="text" id="contact-name" placeholder="Jane Doe" required />
+              </div>
+              <div class="field">
+                <label for="contact-email">Email Address</label>
+                <input type="email" id="contact-email" placeholder="jane@example.com" required />
+              </div>
+              <div class="field">
+                <label for="contact-message">Message</label>
+                <textarea id="contact-message" rows="4" placeholder="How can we help?" required></textarea>
+              </div>
+              <button type="submit" id="contact-submit" class="btn btn-primary">Send Message</button>
+              <p id="contact-status" class="success-msg hidden" role="status"></p>
+            </form>
+          </div>
+
+          <div class="map-card">
+            <div id="office-map" aria-label="Map pointing to 6765 Corporate Blvd" style="width: 100%; height: 100%; min-height: 460px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>
