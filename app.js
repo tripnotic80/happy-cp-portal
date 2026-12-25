@@ -13,6 +13,7 @@
 
   // DOM Elements
   const header = document.getElementById('app-header');
+  const footer = document.getElementById('app-footer');
   const pages = {
     login: document.getElementById('page-login'),
     landing: document.getElementById('page-landing'),
@@ -73,6 +74,10 @@
       statusUsername.textContent = user;
     } else {
       header.classList.add('hidden');
+    }
+
+    if (footer) {
+      footer.classList.toggle('hidden', target !== 'login');
     }
 
     navLinks.forEach((link) => {
