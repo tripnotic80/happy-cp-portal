@@ -1,9 +1,9 @@
 (() => {
   const SESSION_KEY = 'happy_wan_user';
 
-  // Replace with your Supabase project credentials from Project Settings -> API
-  const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-  const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+  // Supabase project credentials
+  const SUPABASE_URL = 'https://mmdxrylswkpxupodagol.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_Qbkmjv9cMoI0NsYlophqPQ_nSpqa1jW';
   const isSupabaseConfigured =
     SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY';
   const supabase =
