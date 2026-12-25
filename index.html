@@ -24,7 +24,7 @@
       </a>
       <nav class="nav-links" aria-label="Primary">
         <a href="#landing" class="nav-link" id="nav-landing" data-route="landing">Home</a>
-        <a href="#contact" class="nav-link" id="nav-contact" data-route="contact">Contact</a>
+        <a href="#messages" class="nav-link" id="nav-messages" data-route="messages">Messages</a>
         <button type="button" class="btn btn-ghost" id="logout-btn">Sign Out</button>
       </nav>
     </div>
@@ -162,7 +162,30 @@
         </div>
       </div>
     </section>
+
+    <!-- d.) Messages Page (Authenticated) -->
+    <section id="page-messages" class="page-section hidden" aria-labelledby="messages-title">
+      <div class="container">
+        <div class="messages-header">
+          <div>
+            <h1 id="messages-title">Contact Messages</h1>
+            <p class="subtitle">Messages submitted through the Contact page</p>
+          </div>
+          <button type="button" id="refresh-messages-btn" class="btn btn-secondary">Refresh</button>
+        </div>
+        <div id="messages-list" class="messages-list">
+          <p class="subtitle">Loading messages...</p>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <span class="footer-copy">&copy; 2026 Happy Wan</span>
+      <a href="#contact" id="footer-contact-btn" class="btn btn-secondary">Contact Us</a>
+    </div>
+  </footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

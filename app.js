@@ -17,7 +17,10 @@
     login: document.getElementById('page-login'),
     landing: document.getElementById('page-landing'),
     contact: document.getElementById('page-contact'),
+    messages: document.getElementById('page-messages'),
   };
+  const messagesList = document.getElementById('messages-list');
+  const refreshMessagesBtn = document.getElementById('refresh-messages-btn');
   const navLinks = document.querySelectorAll('.nav-link');
 
   const loginForm = document.getElementById('login-form');
@@ -52,7 +55,7 @@
     const user = getUser();
     let target = route;
 
-    if (!user && target !== 'login') {
+    if (!user && target !== 'login' && target !== 'contact') {
       target = 'login';
     } else if (user && target === 'login') {
       target = 'landing';
@@ -78,6 +81,8 @@
 
     if (target === 'contact') {
       initMap();
+    } else if (target === 'messages') {
+      loadMessages();
     }
 
     if (window.location.hash !== `#${target}`) {
@@ -101,9 +106,60 @@
     setTimeout(() => mapInstance.invalidateSize(), 150);
   }
 
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  async function loadMessages() {
+    if (!messagesList) return;
+    if (!supabase) {
+      messagesList.innerHTML = '<p class="subtitle">Supabase is not configured.</p>';
+      return;
+    }
+    messagesList.innerHTML = '<p class="subtitle">Loading messages...</p>';
+    const { data, error } = await supabase
+      .from('contact_messages')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      messagesList.innerHTML = `<p class="error-msg">Error loading messages: ${escapeHtml(error.message)}</p>`;
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      messagesList.innerHTML = '<p class="subtitle">No contact messages yet.</p>';
+      return;
+    }
+
+    messagesList.innerHTML = data
+      .map(
+        (msg) => `
+        <article class="message-card">
+          <div class="message-meta">
+            <div>
+              <span class="message-sender">${escapeHtml(msg.name)}</span>
+              <a class="message-email" href="mailto:${escapeHtml(msg.email)}">(${escapeHtml(msg.email)})</a>
+            </div>
+            <span class="message-date">${new Date(msg.created_at).toLocaleString()}</span>
+          </div>
+          <p class="message-body">${escapeHtml(msg.message)}</p>
+        </article>`
+      )
+      .join('');
+  }
+
+  if (refreshMessagesBtn) {
+    refreshMessagesBtn.addEventListener('click', loadMessages);
+  }
+
   function syncFromHash() {
     const hash = window.location.hash.replace('#', '') || 'login';
-    const validRoutes = ['login', 'landing', 'contact'];
+    const validRoutes = ['login', 'landing', 'contact', 'messages'];
     navigate(validRoutes.includes(hash) ? hash : 'login');
   }
 
@@ -112,7 +168,7 @@
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     anchor.addEventListener('click', (e) => {
       const route = anchor.getAttribute('href').slice(1);
-      if (['login', 'landing', 'contact'].includes(route)) {
+      if (['login', 'landing', 'contact', 'messages'].includes(route)) {
         e.preventDefault();
         navigate(route);
       }
