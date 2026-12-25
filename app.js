@@ -106,7 +106,7 @@
     }).addTo(mapInstance);
 
     const marker = L.marker(defaultCoords).addTo(mapInstance);
-    marker.bindPopup('<strong>6765 Corporate Blvd</strong><br>Happy Wan Headquarters').openPopup();
+    marker.bindPopup('<strong>6765 Corporate Blvd</strong><br>Happy Cp Headquarters').openPopup();
 
     setTimeout(() => mapInstance.invalidateSize(), 150);
   }
@@ -264,7 +264,7 @@
     contactForm.reset();
   });
 
-  // Moving "Happy Wan" Background Animation
+  // Moving "Happy Cp" Background Animation
   const canvas = document.getElementById('happy-wan-bg');
   const ctx = canvas.getContext('2d');
   let width = 0;
@@ -302,7 +302,7 @@
     ctx.fillStyle = baseGrad;
     ctx.fillRect(0, 0, width, height);
 
-    // Floating Happy Wan orbs
+    // Floating Happy Cp orbs
     orbs.forEach((orb, idx) => {
       const ox = (orb.x + Math.sin(time * (idx + 1) * 0.6) * 0.12 + (pointer.x - 0.5) * 0.06) * width;
       const oy = (orb.y + Math.cos(time * (idx + 1) * 0.5) * 0.12 + (pointer.y - 0.5) * 0.06) * height;
