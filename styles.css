@@ -130,7 +130,7 @@ h1, h2, h3 {
 }
 
 #page-login.active {
-  min-height: 100vh;
+  min-height: calc(100vh - 74px);
   display: flex;
   align-items: center;
   justify-content: center;
