@@ -1,6 +1,16 @@
 (() => {
   const SESSION_KEY = 'happy_wan_user';
 
+  // Replace with your Supabase project credentials from Project Settings -> API
+  const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+  const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+  const isSupabaseConfigured =
+    SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY';
+  const supabase =
+    isSupabaseConfigured && typeof window.supabase !== 'undefined'
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
   // DOM Elements
   const header = document.getElementById('app-header');
   const pages = {
@@ -117,7 +127,7 @@
     togglePwBtn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
   });
 
-  loginForm.addEventListener('submit', (e) => {
+  loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const username = usernameInput.value.trim();
     const password = passwordInput.value;
@@ -129,13 +139,31 @@
     }
 
     loginError.classList.add('hidden');
-    setUser(username);
+
+    if (supabase) {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: username,
+        password,
+      });
+      if (error) {
+        loginError.textContent = error.message;
+        loginError.classList.remove('hidden');
+        return;
+      }
+      setUser(data.user?.email || username);
+    } else {
+      setUser(username);
+    }
+
     loginForm.reset();
     navigate('landing');
   });
 
   // Sign Out
-  function handleSignOut() {
+  async function handleSignOut() {
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
     clearUser();
     navigate('login');
   }
@@ -144,7 +172,7 @@
   landingSignoutBtn.addEventListener('click', handleSignOut);
 
   // Contact Form
-  contactForm.addEventListener('submit', (e) => {
+  contactForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = document.getElementById('contact-name').value.trim();
     const email = document.getElementById('contact-email').value.trim();
@@ -157,7 +185,19 @@
       return;
     }
 
-    contactStatus.textContent = `Thanks, ${name}! Your message has been received.`;
+    if (supabase) {
+      const { error } = await supabase
+        .from('contact_messages')
+        .insert([{ name, email, message }]);
+      if (error) {
+        contactStatus.textContent = `Could not send message: ${error.message}`;
+        contactStatus.className = 'error-msg';
+        contactStatus.classList.remove('hidden');
+        return;
+      }
+    }
+
+    contactStatus.textContent = `Thanks, ${name}! Your message has been saved.`;
     contactStatus.className = 'success-msg';
     contactStatus.classList.remove('hidden');
     contactForm.reset();
